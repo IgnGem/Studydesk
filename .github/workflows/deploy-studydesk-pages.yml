@@ -1,0 +1,36 @@
+name: Publish StudyDesk Web
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'StudyDesk-Web-v1.2.0.zip'
+      - '.github/workflows/deploy-studydesk-pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Unpack StudyDesk Web
+        run: unzip -q StudyDesk-Web-v1.2.0.zip -d _site-source
+      - name: Upload website files
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site-source/studydesk-web/public
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v5
